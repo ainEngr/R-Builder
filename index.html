@@ -1,0 +1,282 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Résumé Builder</title>
+  <link rel="stylesheet" href="style.css" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display:ital@0;1&family=DM+Mono:wght@300;400;500&family=Instrument+Sans:ital,wght@0,400;0,500;0,600;1,400&display=swap" rel="stylesheet" />
+</head>
+<body>
+
+<!-- ══════════════════════════════════════════════════ EDITOR PANEL -->
+<aside class="editor-panel">
+
+  <header class="editor-header">
+    <div class="editor-logo">
+      <span class="logo-mark">R/</span>
+      <span class="logo-text">Builder</span>
+    </div>
+    <div class="editor-actions">
+      <button class="btn btn-ghost" id="btnImportJS" title="Import .js data file">↑ Import</button>
+      <button class="btn btn-ghost" id="btnExportJS" title="Export data as .js">↓ JS</button>
+      <button class="btn btn-accent" id="btnExportPDF">⬡ PDF</button>
+    </div>
+  </header>
+
+  <!-- Template switcher -->
+  <div class="template-bar">
+    <span class="template-bar-label">Template</span>
+    <div class="template-options" id="templateOptions"></div>
+  </div>
+
+  <!-- Section tabs -->
+  <nav class="section-tabs">
+    <button class="tab active" data-section="basics">Basics</button>
+    <button class="tab" data-section="experience">Experience</button>
+    <button class="tab" data-section="education">Education</button>
+    <button class="tab" data-section="skills">Skills</button>
+    <button class="tab" data-section="projects">Projects</button>
+    <button class="tab" data-section="extras">Extras</button>
+    <button class="tab" data-section="order">Order</button>
+  </nav>
+
+  <div class="format-bar">
+    <button type="button" class="btn-bold" id="btnBold" title="Bold the selected text (Ctrl+B)" aria-label="Bold">B</button>
+    <button type="button" class="btn-bold" id="btnIndent" title="Indent the selected lines into sub-bullets (Ctrl+])" aria-label="Indent">⇥</button>
+    <button type="button" class="btn-bold" id="btnOutdent" title="Outdent the selected lines (Ctrl+[)" aria-label="Outdent">⇤</button>
+    <span class="format-hint">Select text, then tap <b>B</b> to bold it, or ⇥ to turn selected lines into sub-bullets.</span>
+  </div>
+
+  <!-- ── BASICS ── -->
+  <section class="form-section active" id="sec-basics">
+
+    <!-- Photo upload widget -->
+    <div class="photo-field">
+      <label class="field-label-mono">Profile Photo <span class="field-label-hint">— optional</span></label>
+      <div class="photo-widget" id="photoWidgetWrap">
+        <div class="photo-dropzone" id="photoDropzone">
+          <div class="photo-preview-wrap" id="photoPreviewWrap" style="display:none">
+            <img id="photoPreview" src="" alt="Profile photo preview" />
+            <button class="photo-remove" id="btnRemovePhoto" title="Remove photo">✕</button>
+          </div>
+          <div class="photo-placeholder" id="photoPlaceholder">
+            <span class="photo-icon">⊕</span>
+            <span class="photo-hint">Click or drop image</span>
+            <span class="photo-subhint">JPG, PNG, WEBP</span>
+          </div>
+        </div>
+        <div class="photo-meta">
+          <p>Shown in the résumé if your chosen template supports it. Stored as base64 and included in JS exports.</p>
+          <button class="btn-photo-upload" id="btnUploadPhoto">Choose file…</button>
+          <label class="photo-toggle-row">
+            <span class="photo-toggle-label">Include in PDF</span>
+            <span class="toggle-track">
+              <input type="checkbox" id="photoToggle" checked />
+              <span class="toggle-thumb"></span>
+            </span>
+          </label>
+        </div>
+      </div>
+    </div>
+
+    <div class="field-group">
+      <label>Full Name</label>
+      <input type="text" id="f-name" placeholder="Ada Lovelace" />
+    </div>
+    <div class="field-group">
+      <label>Job Title / Tagline</label>
+      <input type="text" id="f-title" placeholder="Software Engineer · Open to work" />
+    </div>
+    <div class="field-row">
+      <div class="field-group">
+        <label>Email</label>
+        <input type="email" id="f-email" placeholder="ada@example.com" />
+      </div>
+      <div class="field-group">
+        <label>Phone</label>
+        <input type="tel" id="f-phone" placeholder="+1 555 000 0000" />
+      </div>
+    </div>
+    <div class="field-row">
+      <div class="field-group">
+        <label>Location</label>
+        <input type="text" id="f-location" placeholder="London, UK" />
+      </div>
+      <div class="field-group">
+        <label>Website / Portfolio</label>
+        <input type="url" id="f-website" placeholder="https://ada.dev" />
+      </div>
+    </div>
+    <div class="field-row">
+      <div class="field-group">
+        <label>LinkedIn</label>
+        <input type="text" id="f-linkedin" placeholder="linkedin.com/in/ada" />
+      </div>
+      <div class="field-group">
+        <label>GitHub</label>
+        <input type="text" id="f-github" placeholder="github.com/ada" />
+      </div>
+    </div>
+    <div class="field-group">
+      <label>Professional Summary</label>
+      <textarea id="f-summary" rows="5" placeholder="A concise, compelling summary of who you are…"></textarea>
+    </div>
+  </section>
+
+  <!-- ── EXPERIENCE ── -->
+  <section class="form-section" id="sec-experience">
+    <div id="exp-list" class="card-list"></div>
+    <button class="btn btn-add" id="btnAddExp">+ Add Position</button>
+  </section>
+
+  <!-- ── EDUCATION ── -->
+  <section class="form-section" id="sec-education">
+    <div id="edu-list" class="card-list"></div>
+    <button class="btn btn-add" id="btnAddEdu">+ Add Education</button>
+  </section>
+
+  <!-- ── SKILLS ── -->
+  <section class="form-section" id="sec-skills">
+    <p class="hint">Group your skills by category (e.g. "Languages", "Tools", "Soft Skills").</p>
+    <div id="skill-list" class="card-list"></div>
+    <button class="btn btn-add" id="btnAddSkill">+ Add Skill Group</button>
+  </section>
+
+  <!-- ── PROJECTS ── -->
+  <section class="form-section" id="sec-projects">
+    <div id="proj-list" class="card-list"></div>
+    <button class="btn btn-add" id="btnAddProj">+ Add Project</button>
+  </section>
+
+  <!-- ── EXTRAS ── -->
+  <section class="form-section" id="sec-extras">
+    <p class="hint">Languages, certifications, awards, volunteering, publications — anything else worth noting.</p>
+    <div id="extra-list" class="card-list"></div>
+    <button class="btn btn-add" id="btnAddExtra">+ Add Extra Section</button>
+  </section>
+
+  <!-- ── ORDER ── -->
+  <section class="form-section" id="sec-order">
+    <p class="hint">Drag to rearrange the order sections appear on your résumé.</p>
+    <div id="order-list" class="order-list"></div>
+
+    <p class="hint" style="margin-top:20px;">Contact details: arrange the order they appear under your name (Compact template). Faded rows are empty, so they don't print.</p>
+    <div id="contact-order-list" class="order-list"></div>
+  </section>
+
+</aside>
+
+<!-- ══════════════════════════════════════════════════ PREVIEW PANE -->
+<main class="preview-pane">
+  <div class="preview-chrome">
+    <span class="chrome-dot"></span>
+    <span class="chrome-dot"></span>
+    <span class="chrome-dot"></span>
+    <span class="chrome-label" id="chromeLabel">Preview — A4</span>
+  </div>
+  <div class="a4-wrapper">
+    <div class="a4-page" id="resumePage"></div>
+  </div>
+</main>
+
+<!-- Hidden inputs -->
+<input type="file" id="fileImport"  accept=".js,.json"                    style="display:none" />
+<input type="file" id="filePhoto"   accept="image/jpeg,image/png,image/webp" style="display:none" />
+
+<!-- ══════════════════════════════════════════════════ CARD TEMPLATES -->
+<template id="tpl-exp">
+  <div class="editor-card" data-type="exp">
+    <div class="card-drag-handle">⠿</div>
+    <div class="card-fields">
+      <div class="field-row">
+        <div class="field-group"><label>Job Title</label><input type="text" data-key="jobTitle" placeholder="Senior Engineer" /></div>
+        <div class="field-group"><label>Company</label><input type="text" data-key="company" placeholder="Acme Corp" /></div>
+      </div>
+      <div class="field-row">
+        <div class="field-group"><label>Start</label><input type="text" data-key="startDate" placeholder="Jan 2022" /></div>
+        <div class="field-group"><label>End</label><input type="text" data-key="endDate" placeholder="Present" /></div>
+        <div class="field-group"><label>Location</label><input type="text" data-key="location" placeholder="Remote" /></div>
+      </div>
+      <div class="field-group"><label>Bullet Points (one per line)</label><textarea data-key="bullets" rows="4" placeholder="• Led migration to microservices, cutting deploy time by 40%"></textarea></div>
+    </div>
+    <button class="card-remove" title="Remove">✕</button>
+  </div>
+</template>
+
+<template id="tpl-edu">
+  <div class="editor-card" data-type="edu">
+    <div class="card-drag-handle">⠿</div>
+    <div class="card-fields">
+      <div class="field-row">
+        <div class="field-group"><label>Institution</label><input type="text" data-key="institution" placeholder="MIT" /></div>
+        <div class="field-group"><label>City / Location</label><input type="text" data-key="location" placeholder="Cambridge, MA" /></div>
+      </div>
+      <div class="field-group"><label>Degree / Qualification</label><input type="text" data-key="degree" placeholder="BSc Computer Science" /></div>
+      <div class="field-row">
+        <div class="field-group"><label>Start</label><input type="text" data-key="startDate" placeholder="2016" /></div>
+        <div class="field-group"><label>End</label><input type="text" data-key="endDate" placeholder="2020" /></div>
+        <div class="field-group"><label>Grade / GPA</label><input type="text" data-key="grade" placeholder="First Class" /></div>
+      </div>
+      <div class="coursework-slot"></div>
+      <div class="field-group"><label>Notes</label><textarea data-key="notes" rows="2" placeholder="Dissertation: Neural networks for protein folding"></textarea></div>
+    </div>
+    <button class="card-remove" title="Remove">✕</button>
+  </div>
+</template>
+
+<template id="tpl-skill">
+  <div class="editor-card" data-type="skill">
+    <div class="card-drag-handle">⠿</div>
+    <div class="card-fields">
+      <div class="field-group"><label>Category</label><input type="text" data-key="category" placeholder="Languages" /></div>
+      <div class="skill-items-slot"></div>
+    </div>
+    <button class="card-remove" title="Remove">✕</button>
+  </div>
+</template>
+
+<template id="tpl-proj">
+  <div class="editor-card" data-type="proj">
+    <div class="card-drag-handle">⠿</div>
+    <div class="card-fields">
+      <div class="field-row">
+        <div class="field-group"><label>Project Name</label><input type="text" data-key="name" placeholder="OpenSky" /></div>
+        <div class="field-group"><label>URL / Link</label><input type="text" data-key="url" placeholder="github.com/you/opensky" /></div>
+      </div>
+      <div class="field-row">
+        <div class="field-group"><label>Tech Stack</label><input type="text" data-key="tech" placeholder="React, Node, PostgreSQL" /></div>
+        <div class="field-group"><label>Dates</label><input type="text" data-key="dates" placeholder="2023" /></div>
+      </div>
+      <div class="field-group"><label>Description (one bullet per line)</label><textarea data-key="description" rows="3" placeholder="• Built real-time flight tracker used by 5k+ users"></textarea></div>
+    </div>
+    <button class="card-remove" title="Remove">✕</button>
+  </div>
+</template>
+
+<template id="tpl-extra">
+  <div class="editor-card" data-type="extra">
+    <div class="card-drag-handle">⠿</div>
+    <div class="card-fields">
+      <div class="field-group extra-title-group">
+        <label>Section Title</label>
+        <div class="extra-title-row" style="display:flex;align-items:center;gap:10px;">
+          <label class="extra-switch" title="Show this section on the résumé" style="display:inline-flex;flex-shrink:0;cursor:pointer;margin:0;">
+            <span class="toggle-track">
+              <input type="checkbox" class="extra-enabled" checked />
+              <span class="toggle-thumb"></span>
+            </span>
+          </label>
+          <input type="text" data-key="title" placeholder="Languages · Certifications · Awards" style="flex:1;min-width:0;" />
+        </div>
+      </div>
+      <div class="field-group"><label>Content (one item per line · indent a line for a sub-bullet)</label><textarea data-key="content" rows="3" placeholder="French — Fluent&#10;AWS Solutions Architect — 2023"></textarea></div>
+    </div>
+    <button class="card-remove" title="Remove">✕</button>
+  </div>
+</template>
+
+<script type="module" src="app.js"></script>
+</body>
+</html>
